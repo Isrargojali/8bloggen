@@ -53,12 +53,20 @@ cd /var/www/8bloggen/server
 nano .env
 ```
 
-Add:
+Add production environment variables (see server/.env.example and docs/production-configuration-blockers.md):
 ```
-MONGO_URI=mongodb://localhost:27017/8bloggen
-PORT=3000
-JWT_SECRET=your-super-secret-jwt-key-change-this
-COHERE_API_KEY=your-cohere-api-key
+NODE_ENV=production
+PORT=5000
+SITE_URL=https://www.8bloggen.com
+MONGO_URI=mongodb+srv://... (or mongodb://localhost:27017/8bloggen)
+JWT_SECRET=your-secure-jwt-secret-at-least-32-chars
+ALLOWED_ORIGINS=https://www.8bloggen.com,https://8bloggen.com
+MEDIA_STORAGE_PROVIDER=r2
+R2_ACCOUNT_ID=...
+R2_ACCESS_KEY_ID=...
+R2_SECRET_ACCESS_KEY=...
+R2_BUCKET_NAME=8bloggen-media-prod
+R2_PUBLIC_BASE_URL=https://media.8bloggen.com
 ```
 
 ## 7. Install Dependencies & Build
@@ -89,7 +97,7 @@ pm2 startup
 nano /etc/nginx/sites-available/8bloggen
 ```
 
-Copy content from `nginx.conf.example` and update `yourdomain.com` with your domain.
+Copy content from `nginx.conf.example`.
 
 ```bash
 ln -s /etc/nginx/sites-available/8bloggen /etc/nginx/sites-enabled/
@@ -101,7 +109,7 @@ systemctl restart nginx
 
 ```bash
 apt install -y certbot python3-certbot-nginx
-certbot --nginx -d yourdomain.com -d www.yourdomain.com
+certbot --nginx -d 8bloggen.com -d www.8bloggen.com
 ```
 
 ## 11. Setup GitHub Actions Secrets
@@ -116,7 +124,7 @@ Add these secrets:
 | `VPS_USERNAME` | `root` (or your SSH user) |
 | `VPS_SSH_KEY` | Your private SSH key (full content) |
 | `VPS_PORT` | `22` (or custom SSH port) |
-| `VITE_BACKEND_URL` | `https://yourdomain.com` |
+| `VITE_BACKEND_URL` | `https://www.8bloggen.com` (Deprecated: client uses same-origin `/api`) |
 
 ## 12. Generate SSH Key for GitHub Actions
 

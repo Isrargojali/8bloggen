@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import { sanitizeRichHtml } from "../utils/sanitizeHtml";
+import { resolveImageUrl } from "../utils/imageUrl";
+import axios from "../api/axios";
+import SEO from "../components/common/SEO";
 
 const Blogs = () => {
   const [blogs, setBlogs] = useState([]);
@@ -14,17 +17,18 @@ const Blogs = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await axios.get(`${backendUrl}/api/blogs/all`);
-        setBlogs(response.data);
+        const response = await axios.get("/blogs/all");
+        const list = Array.isArray(response.data) ? response.data : [];
+        setBlogs(list);
 
         // Extract unique tags
         const tagsSet = new Set();
-        response.data.forEach(blog => {
+        list.forEach(blog => {
           blog.tags?.forEach(tag => tagsSet.add(tag));
         });
 
         setUniqueTags(["All", ...Array.from(tagsSet)]);
-        setFilteredBlogs(response.data);
+        setFilteredBlogs(list);
       } catch (error) {
         console.error("Error fetching blogs:", error);
       } finally {
@@ -47,11 +51,17 @@ const Blogs = () => {
   const getImageUrl = (image) => {
     if (!image) return "https://via.placeholder.com/400x300?text=No+Image";
     if (image.startsWith("http")) return image;
-    return `${backendUrl}/uploads/${image}`;
+    return resolveImageUrl(image, "https://via.placeholder.com/400x300?text=No+Image");
   };
 
   return (
     <div className="min-h-screen bg-gray-50 py-10">
+      <SEO
+        title="Community Blogs"
+        description="Explore community blogs and articles from the 8bloggen writing community."
+        canonicalUrl="https://www.8bloggen.com/blogs"
+        ogType="website"
+      />
       {/* Header */}
       <div className="text-center mb-8">
         <h1 className="text-4xl font-bold text-blue-600 mb-4">Our Blogs</h1>
@@ -80,7 +90,7 @@ const Blogs = () => {
       ) : filteredBlogs.length === 0 ? (
         <div className="text-center text-gray-600">No blogs found for tag: {selectedTag}</div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4 sm:px-6 max-w-7xl mx-auto">
           {filteredBlogs.map((blog) => (
             <div key={blog._id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
               <img
@@ -98,7 +108,7 @@ const Blogs = () => {
                 </h2>
                 <div
                   className="text-sm text-gray-600 mt-2 line-clamp-3"
-                  dangerouslySetInnerHTML={{ __html: blog.content?.slice(0, 150) + "..." }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(blog.content?.slice(0, 150) + "...") }}
                 />
                 {blog.tags && blog.tags.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">

@@ -2,34 +2,70 @@ const express = require("express");
 const router = express.Router();
 const Blog = require("../models/Blog");
 const authMiddleware = require("../middleware/authMiddleware");
+const { sanitizeHtml } = require("../utils/htmlSanitizer");
 const multer = require("multer");
 const path = require("path");
 
-// Configure multer for image uploads
+const ALLOWED_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+];
+const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
+
+// Configure multer for image uploads with validation and limits
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, "uploads/"); // Folder to store images
   },
   filename: function (req, file, cb) {
-    const ext = path.extname(file.originalname);
+    const ext = path.extname(file.originalname).toLowerCase();
     cb(null, `${Date.now()}-${file.fieldname}${ext}`);
   },
 });
-const upload = multer({ storage });
+
+const upload = multer({
+  storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!ALLOWED_MIME_TYPES.includes(file.mimetype) || !ALLOWED_EXTENSIONS.includes(ext)) {
+      return cb(new Error("File type not allowed. Only JPEG, PNG, WEBP, and GIF images are supported."));
+    }
+    cb(null, true);
+  },
+});
+
+const handleImageUpload = (req, res, next) => {
+  upload.single("image")(req, res, (err) => {
+    if (err instanceof multer.MulterError) {
+      if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(400).json({ error: "File size exceeds the 10MB limit." });
+      }
+      return res.status(400).json({ error: `Upload error: ${err.message}` });
+    } else if (err) {
+      return res.status(400).json({ error: err.message });
+    }
+    next();
+  });
+};
 
 /**
  * @route   POST /api/blogs/create
  * @desc    Create a new blog post
  * @access  Private (Only authorized users can create a blog)
  */
-router.post("/create", authMiddleware, upload.single("image"), async (req, res) => {
+router.post("/create", authMiddleware, handleImageUpload, async (req, res) => {
   try {
     const { title, content, tags } = req.body;
     const image = req.file ? req.file.filename : "";
 
     const newBlog = new Blog({
       title,
-      content,
+      content: sanitizeHtml(content || ""),
       tags: tags.split(",").map((tag) => tag.trim()),
       image,
       author: req.user.id,
@@ -65,7 +101,7 @@ router.get("/user", authMiddleware, async (req, res) => {
  */
 router.get("/all", async (req, res) => {
   try {
-    const blogs = await Blog.find().populate("author", "name email").sort({ createdAt: -1 });
+    const blogs = await Blog.find().populate("author", "name").sort({ createdAt: -1 });
 
     if (!blogs || blogs.length === 0) {
       return res.status(404).json({ error: "No blogs found" });
@@ -83,7 +119,7 @@ router.get("/all", async (req, res) => {
  * @desc    Update a blog post
  * @access  Private (Only authorized users can edit their own blog)
  */
-router.put("/:id", authMiddleware, upload.single("image"), async (req, res) => {
+router.put("/:id", authMiddleware, handleImageUpload, async (req, res) => {
   try {
     const { title, content, tags } = req.body;
     const blog = await Blog.findById(req.params.id);
@@ -100,7 +136,7 @@ router.put("/:id", authMiddleware, upload.single("image"), async (req, res) => {
     }
 
     blog.title = title;
-    blog.content = content;
+    blog.content = sanitizeHtml(content || "");
     blog.tags = tags.split(",").map((tag) => tag.trim());
     if (req.file) {
       blog.image = req.file.filename;

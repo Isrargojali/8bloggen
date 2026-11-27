@@ -1,0 +1,31 @@
+// server/domain/adStatuses.js
+
+const ADVERTISER_STATUSES = Object.freeze({
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+  SUSPENDED: "SUSPENDED"
+});
+
+const CAMPAIGN_STATUSES = Object.freeze({
+  DRAFT: "DRAFT",
+  SCHEDULED: "SCHEDULED",
+  ACTIVE: "ACTIVE",
+  PAUSED: "PAUSED",
+  COMPLETED: "COMPLETED",
+  CANCELLED: "CANCELLED"
+});
+
+const CREATIVE_STATUSES = Object.freeze({
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+  ARCHIVED: "ARCHIVED"
+});
+
+module.exports = {
+  ADVERTISER_STATUSES,
+  ALL_ADVERTISER_STATUSES: Object.freeze(Object.values(ADVERTISER_STATUSES)),
+  CAMPAIGN_STATUSES,
+  ALL_CAMPAIGN_STATUSES: Object.freeze(Object.values(CAMPAIGN_STATUSES)),
+  CREATIVE_STATUSES,
+  ALL_CREATIVE_STATUSES: Object.freeze(Object.values(CREATIVE_STATUSES))
+};

@@ -1,29 +1,149 @@
+# ==============================================================================
+# 8bloggen - Authoritative Nginx Production Configuration Template
+# ==============================================================================
+# Architecture:
+#   Client -> Nginx (SSL termination, static assets, rate protection) -> Express:5000
+#
+# Key Highlights:
+#   1. Backend Port: 5000 (standardized across env.js, Dockerfile, docker-compose)
+#   2. Static Assets: /assets/* served directly with immutable cache
+#   3. Legacy Media: /uploads/* served directly from host filesystem
+#   4. Dynamic HTML Documents: Proxied to Express for dynamic SSR meta tag injection
+#   5. No Cloaking / No User-Agent Branching: Humans and bots receive identical documents
+#   6. Clean HTTP Headers: Obsolete WebSocket upgrade headers removed
+#   7. Upload Limit: client_max_body_size 12M accommodates 10MB multipart payloads
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Plain HTTP Redirect -> Canonical HTTPS www (Zero redirect chaining)
+# ------------------------------------------------------------------------------
 server {
     listen 80;
     server_name 8bloggen.com www.8bloggen.com;
 
-    # Frontend - Serve static files
-    location / {
-        root /var/www/8bloggen/client/dist;
-        index index.html;
-        try_files $uri $uri/ /index.html;
+    # Immediate 301 redirect to canonical https://www.8bloggen.com
+    return 301 https://www.8bloggen.com$request_uri;
+}
+
+# ------------------------------------------------------------------------------
+# 2. HTTPS Apex Redirect -> Canonical HTTPS www (301 Permanent)
+# ------------------------------------------------------------------------------
+server {
+    listen 443 ssl http2;
+    server_name 8bloggen.com;
+
+    # SSL Certificates (managed via Certbot / Let's Encrypt for 8bloggen.com)
+    # ssl_certificate /etc/letsencrypt/live/8bloggen.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/8bloggen.com/privkey.pem;
+    # include /etc/letsencrypt/options-ssl-nginx.conf;
+    # ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    # Immediate 301 redirect to canonical https://www.8bloggen.com
+    return 301 https://www.8bloggen.com$request_uri;
+}
+
+# ------------------------------------------------------------------------------
+# 3. Canonical HTTPS www Application Server Block
+# ------------------------------------------------------------------------------
+server {
+    listen 443 ssl http2;
+    server_name www.8bloggen.com;
+
+    # SSL Certificates (managed via Certbot / Let's Encrypt)
+    # ssl_certificate /etc/letsencrypt/live/8bloggen.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/8bloggen.com/privkey.pem;
+    # include /etc/letsencrypt/options-ssl-nginx.conf;
+    # ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    # Client upload limit (12M allows 10MB file + multipart header overhead)
+    client_max_body_size 12M;
+
+    # --------------------------------------------------------------------------
+    # 1. High-Performance Static Assets (Vite Content-Hashed Bundles)
+    # --------------------------------------------------------------------------
+    location /assets/ {
+        alias /var/www/8bloggen/client/dist/assets/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
     }
 
-    # Backend API - Proxy to Node.js
-    location /api {
-        proxy_pass http://localhost:3000;
+    # Static Root Favicons / PWA manifest / Icons
+    location ~* ^/(favicon\.ico|favicon\.svg|apple-touch-icon\.png|manifest\.webmanifest)$ {
+        root /var/www/8bloggen/client/dist;
+        expires 7d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    # --------------------------------------------------------------------------
+    # 2. Editorial Media & Legacy Uploads (Host Filesystem)
+    # --------------------------------------------------------------------------
+    location /media/ {
+        alias /var/www/8bloggen/server/media/;
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    location /media-dev/ {
+        alias /var/www/8bloggen/server/media-dev/;
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    location /uploads/ {
+        alias /var/www/8bloggen/server/uploads/;
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    # --------------------------------------------------------------------------
+    # 3. Dynamic Technical SEO (Sitemap & Robots directly proxied to Express)
+    # --------------------------------------------------------------------------
+    location = /sitemap.xml {
+        proxy_pass http://127.0.0.1:5000/sitemap.xml;
         proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
     }
 
-    # Serve uploaded images
-    location /uploads {
-        alias /var/www/8bloggen/server/uploads;
+    location = /robots.txt {
+        proxy_pass http://127.0.0.1:5000/robots.txt;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # --------------------------------------------------------------------------
+    # 4. Backend API Endpoints
+    # --------------------------------------------------------------------------
+    location /api/ {
+        proxy_pass http://127.0.0.1:5000/api/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # --------------------------------------------------------------------------
+    # 5. HTML Document Catch-All & Client Routing
+    # Proxies all page navigation requests to Express so dynamic OpenGraph/Twitter/SEO
+    # metadata is injected into index.html before delivery to browsers and crawlers.
+    # --------------------------------------------------------------------------
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 }

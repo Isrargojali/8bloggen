@@ -1,0 +1,11 @@
+{
+  "name": "8bloggen-workspace",
+  "version": "1.0.0",
+  "scripts": {
+    "bootstrap:admin": "node scripts/bootstrapAdmin.js",
+    "set-role": "node scripts/setUserRole.js"
+  },
+  "dependencies": {
+    "mongodb": "^7.7.0"
+  }
+}

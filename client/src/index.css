@@ -1,1 +1,288 @@
 @import "tailwindcss";
+
+:root {
+  /* ==========================================================================
+     CORE DESIGN SYSTEM TOKENS (Consolidated Minimal Token Set)
+     ========================================================================== */
+  --paper: #F8F6F1;
+  --ink: #0F1B2D;
+  --accent: #1D4ED8;
+  --muted: #4B5565;
+  --line: #DDD7CC;
+  --gold: #785412;
+
+  /* Elevation */
+  --shadow-search-focus: 0 4px 12px rgba(15, 27, 45, 0.08);
+  --shadow-header-scroll: 0 1px 3px rgba(15, 27, 45, 0.05);
+
+  /* Contrast-verified night context (Contribute band / Footer) */
+  --night: #0E1626;
+  --night-text: #F8F6F1;
+  --night-muted: #9EABB9;
+  --night-line: rgba(221, 215, 204, 0.15);
+
+  /* Sub-page backward compatibility aliases */
+  --color-page: var(--paper);
+  --color-surface: var(--paper);
+  --color-surface-raised: #FFFFFF;
+  --color-surface-2: #EFEBE3;
+  --color-paper: var(--paper);
+  --color-paper-raised: #FFFFFF;
+  --color-paper-deep: #F1ECE1;
+  --color-ink: var(--ink);
+  --color-ink-deep: #080E18;
+  --color-ink-body: var(--ink);
+  --color-text: var(--ink);
+  --color-text-muted: var(--muted);
+  --color-text-subtle: var(--muted);
+  --color-border: var(--line);
+  --color-border-strong: #C4BCAC;
+  --color-rule: var(--line);
+  --color-rule-strong: #C4BCAC;
+  --color-brand: var(--accent);
+  --color-brand-hover: #1E40AF;
+  --color-brand-tint: #EFF4FE;
+  --color-focus-ring: var(--accent);
+  --color-night: var(--night);
+  --color-night-text: var(--night-text);
+  --color-night-muted: var(--night-muted);
+  --color-night-rule: var(--night-line);
+  --shadow-raise: var(--shadow-header-scroll);
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer utilities {
+  .font-editorial {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-optical-sizing: auto;
+  }
+  .font-ui {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-display {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .section-h2 {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .tile-h3 {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(1.25rem, 1.8vw, 1.375rem);
+    line-height: 1.25;
+  }
+  .editorial-lead {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: clamp(1rem, 1.2vw, 1.125rem);
+    line-height: 1.65;
+  }
+  .editorial-eyebrow {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+  .meta-small {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Accessible focus ring system (F2) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Responsive prose containment for tables, pre, and images */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Global overflow wrapping helper */
+.break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Restrained editorial styling for Tiptap editor */
+.tiptap-content {
+  outline: none;
+  min-height: 280px;
+}
+
+.tiptap-content .ProseMirror {
+  outline: none;
+  min-height: 280px;
+}
+
+.tiptap-content h2 {
+  font-family: 'Source Serif 4', 'Lora', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tiptap-content h3 {
+  font-family: 'Source Serif 4', 'Lora', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.tiptap-content p {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--color-text);
+  margin-bottom: 1rem;
+}
+
+.tiptap-content blockquote {
+  border-left: 3px solid var(--color-brand);
+  padding-left: 1rem;
+  font-style: italic;
+  color: var(--color-text-muted);
+  margin: 1.25rem 0;
+}
+
+.tiptap-content ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.tiptap-content ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.tiptap-content li {
+  margin-bottom: 0.35rem;
+  line-height: 1.6;
+}
+
+.tiptap-content a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ==========================================================================
+   ADMIN RESKIN DESIGN TOKENS
+   Strictly scoped to .admin-root to isolate admin styling from public site
+   ========================================================================== */
+.admin-root {
+  --admin-background: #0B0D14;
+  --admin-shell: #131720;
+  --admin-surface: #0F131B;
+  --admin-surface-raised: #181D26;
+  --admin-input: #0B0D14;
+  --admin-control: #212631;
+  --admin-border: #252A37;
+  --admin-text: #EAEDF1;
+  --admin-muted: #93A1B5;
+  --admin-accent: #F4A125;
+  --admin-accent-hover: #FFB547;
+  --admin-on-accent: #0B0D14;
+  --admin-selected: #292520;
+  --admin-icon-surface: #26221C;
+  --admin-success: #3BC9A0;
+  --admin-success-surface: #0F2425;
+  --admin-danger: #F87171;
+  --admin-danger-surface: #2B181C;
+  --admin-focus: #F4A125;
+
+  --admin-font-heading: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --admin-font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  background-color: var(--admin-background);
+  color: var(--admin-text);
+  font-family: var(--admin-font-ui);
+}
+
+.admin-heading-serif {
+  font-family: var(--admin-font-heading, "DM Serif Display", Georgia, "Times New Roman", serif);
+  letter-spacing: 0;
+}
+
+.admin-ui-sans {
+  font-family: var(--admin-font-ui, "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif);
+  letter-spacing: 0;
+}
+
+/* Admin keyboard focus ring */
+.admin-root a:focus-visible,
+.admin-root button:focus-visible,
+.admin-root input:focus-visible,
+.admin-root select:focus-visible,
+.admin-root textarea:focus-visible {
+  outline: 2px solid var(--admin-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Desk card hover/focus transition */
+.admin-desk-card {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.admin-desk-card:hover,
+.admin-desk-card:focus-within {
+  background-color: var(--admin-surface-raised);
+  border-color: #384052;
+}
+

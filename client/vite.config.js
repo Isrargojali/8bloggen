@@ -8,12 +8,22 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:5001', // Your backend
+        target: 'http://localhost:5000', // Your backend
         changeOrigin: true,
         secure: false,
       },
       '/uploads': {
-        target: 'http://localhost:5001', // Proxy uploads to backend
+        target: 'http://localhost:5000', // Proxy legacy uploads to backend
+        changeOrigin: true,
+        secure: false,
+      },
+      '/media-dev': {
+        target: 'http://localhost:5000', // Proxy local development media
+        changeOrigin: true,
+        secure: false,
+      },
+      '/media': {
+        target: 'http://localhost:5000', // Proxy persistent VPS media
         changeOrigin: true,
         secure: false,
       },

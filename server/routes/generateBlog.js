@@ -1,8 +1,9 @@
 const express = require("express");
 const axios = require("axios");
+const authMiddleware = require("../middleware/authMiddleware");
 const router = express.Router();
 
-router.post("/", async (req, res) => {
+router.post("/", authMiddleware, async (req, res) => {
   const { keyword } = req.body;
 
   if (!keyword || !keyword.trim()) {
